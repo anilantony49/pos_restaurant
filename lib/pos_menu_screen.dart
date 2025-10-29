@@ -1,5 +1,6 @@
 // ...existing code...
 import 'package:flutter/material.dart';
+import 'package:pos_restuarent/table_layout_screen.dart';
 
 class PosMenuScreen extends StatefulWidget {
   const PosMenuScreen({super.key});
@@ -11,7 +12,6 @@ class PosMenuScreen extends StatefulWidget {
 class _PosMenuScreenState extends State<PosMenuScreen> {
   int _selectedCategoryIndex = 0;
   List<CartItem> cartItems = [];
-  // final List<String> _cartItems = []; // List to hold cart items
   void _onCategorySelected(int index) {
     setState(() => _selectedCategoryIndex = index);
   }
@@ -72,7 +72,7 @@ class _PosMenuScreenState extends State<PosMenuScreen> {
             style: TextStyle(color: Colors.black87),
           ),
           bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(60),
+            preferredSize: const Size.fromHeight(30),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               child: Row(
@@ -324,6 +324,7 @@ class _CategoriesTab extends StatelessWidget {
 
         // Right Cart Panel
         Container(
+          // height: 1000,
           width: 500,
           color: Colors.white,
           child: Padding(
@@ -440,9 +441,7 @@ class _CategoriesTab extends StatelessWidget {
                                                 flex: 1,
                                                 child: Text(
                                                   item.name,
-                                                  style: const TextStyle(
-                                                    // fontSize: 15,
-                                                  ),
+                                                  style: const TextStyle(),
                                                 ),
                                               ),
                                               Expanded(
@@ -468,9 +467,7 @@ class _CategoriesTab extends StatelessWidget {
                                                       '${item.quantity}',
                                                       textAlign:
                                                           TextAlign.center,
-                                                      style: const TextStyle(
-                                                        // fontSize: 15,
-                                                      ),
+                                                      style: const TextStyle(),
                                                     ),
                                                     IconButton(
                                                       icon: const Icon(
@@ -496,11 +493,8 @@ class _CategoriesTab extends StatelessWidget {
                                                       MainAxisAlignment.end,
                                                   children: [
                                                     Text(
-                                                      'Rs. ${item.price * item.quantity}',
-                                                      style: const TextStyle(
-                                                        // fontSize: 15,
-                                                      ),
-                                                      // textAlign: TextAlign.end,
+                                                      '${item.price * item.quantity}',
+                                                      style: const TextStyle(),
                                                     ),
                                                     IconButton(
                                                       icon: const Icon(
@@ -530,14 +524,81 @@ class _CategoriesTab extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 const Text(
-                                  'Total:',
+                                  'Total Items:',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: Colors.grey,
+                                  ),
+                                ),
+                                Text(
+                                  '${cartItems.length} (${cartItems.fold(0, (sum, item) => sum + item.quantity)} units)',
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    color: Colors.grey,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                const Text(
+                                  'Subtotal:',
+                                  style: TextStyle(fontSize: 14),
+                                ),
+                                Text(
+                                  'Rs. ${calculateTotal().toStringAsFixed(2)}',
+                                  style: const TextStyle(fontSize: 14),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 4),
+                            // SGST (9%)
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                const Text(
+                                  'SGST (9%):',
+                                  style: TextStyle(fontSize: 14),
+                                ),
+                                Text(
+                                  'Rs. ${(calculateTotal() * 0.09).toStringAsFixed(2)}',
+                                  style: const TextStyle(fontSize: 14),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 4),
+                            // CGST (9%)
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                const Text(
+                                  'CGST (9%):',
+                                  style: TextStyle(fontSize: 14),
+                                ),
+                                Text(
+                                  'Rs. ${(calculateTotal() * 0.09).toStringAsFixed(2)}',
+                                  style: const TextStyle(fontSize: 14),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            const Divider(),
+                            const SizedBox(height: 8),
+                            // Grand Total
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                const Text(
+                                  'Grand Total:',
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
                                 Text(
-                                  'Rs. ${calculateTotal()}',
+                                  'Rs. ${(calculateTotal() * 1.18).toStringAsFixed(2)}',
                                   style: const TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.bold,
@@ -552,7 +613,113 @@ class _CategoriesTab extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 12),
-
+                // Action buttons
+                Row(
+                  children: [
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        icon: const Icon(
+                          Icons.check_circle_outline,
+                          color: Colors.white,
+                        ),
+                        label: const Text('Place Order'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color.fromARGB(
+                            255,
+                            13,
+                            185,
+                            116,
+                          ),
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                        ),
+                        onPressed: () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Order placed')),
+                          );
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        icon: const Icon(Icons.flash_on, color: Colors.black87),
+                        label: const Text('Quick Settle'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          foregroundColor: Colors.black87,
+                          side: const BorderSide(color: Colors.grey),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                        ),
+                        onPressed: () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Quick settle initiated'),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        icon: const Icon(Icons.print, color: Colors.black87),
+                        label: const Text('Settle & Print'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          foregroundColor: Colors.black87,
+                          side: const BorderSide(color: Colors.grey),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                        ),
+                        onPressed: () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Bill printed and settled'),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        icon: const Icon(
+                          Icons.pause_circle_outline,
+                          color: Colors.black87,
+                        ),
+                        label: const Text('Hold Order'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          foregroundColor: Colors.black87,
+                          side: const BorderSide(color: Colors.grey),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                        ),
+                        onPressed: () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Order put on hold')),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+                // const SizedBox(height: 16),
                 // Order type label
                 const Text(
                   'Order Type',
@@ -604,6 +771,12 @@ class _CategoriesTab extends StatelessWidget {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
                               content: Text('Dine In selected (placeholder)'),
+                            ),
+                          );
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const TableLayoutScreen(),
                             ),
                           );
                         },
