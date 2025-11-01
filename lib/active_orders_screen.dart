@@ -1,4 +1,7 @@
+ 
+
 import 'package:flutter/material.dart';
+import 'package:pos_restuarent/past_order_screen.dart';
 
 class ActiveOrdersTabScreen extends StatelessWidget {
   const ActiveOrdersTabScreen({super.key});
@@ -45,11 +48,29 @@ class ActiveOrdersTabScreen extends StatelessWidget {
           children: [
             Row(
               children: [
-                _TabButton(title: 'Active Orders (3)', selected: true),
+                _TabButton(
+                  title: 'Active Orders (3)',
+                  selected: true,
+                  onPressed: () {},
+                ),
                 const SizedBox(width: 8),
-                _TabButton(title: 'Past Orders', selected: false),
+                _TabButton(
+                  title: 'Past Orders',
+                  selected: false,
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => PastOrdersScreen(),
+                      ),
+                    );
+                  },
+                ),
                 const SizedBox(width: 8),
-                _TabButton(title: 'Hold Orders', selected: false),
+                _TabButton(
+                  title: 'Hold Orders',
+                  selected: false,
+                  onPressed: () {},
+                ),
                 const Spacer(),
                 const Text(
                   'Order Type :',
@@ -158,12 +179,17 @@ class ActiveOrdersTabScreen extends StatelessWidget {
 class _TabButton extends StatelessWidget {
   final String title;
   final bool selected;
-  const _TabButton({required this.title, required this.selected});
+  final VoidCallback onPressed;
+  const _TabButton({
+    required this.title,
+    required this.selected,
+    required this.onPressed,
+  });
 
   @override
   Widget build(BuildContext context) {
     return ElevatedButton(
-      onPressed: () {},
+      onPressed: onPressed,
       style: ElevatedButton.styleFrom(
         backgroundColor: selected ? Colors.teal : Colors.grey.shade100,
         foregroundColor: selected ? Colors.white : Colors.black87,
